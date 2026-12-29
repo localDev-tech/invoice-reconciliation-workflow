@@ -1,4 +1,4 @@
-# Invoice reconciliation workflow
+# Python invoice reconciliation workflow
 
 An original offline Python example of a multi-state invoice workflow. It uses a simulated payment provider and SQLite. No accounts, credentials or real payments are involved.
 
@@ -9,6 +9,7 @@ Use Python 3.10 or later from this folder.
 ```powershell
 python -m unittest -v
 python demo.py
+python http_demo.py
 ```
 
 ## Behavior
@@ -26,6 +27,19 @@ receive bounded retries. Permanent errors and invalid responses stop immediately
 The tests start a synthetic loopback HTTP server and exercise retries, invalid
 responses and reconciliation of duplicate results. This adapter has no real
 provider credentials or production integration.
+
+The HTTP demo starts a local provider, simulates one temporary failure, then
+reconciles the same payment twice. Expected outcomes are `paid`,
+`duplicate:paid`, and three HTTP requests. The server shuts down after the demo.
+
+## Use the example
+
+For an integration prototype, instantiate `HttpProvider` with the base URL of
+your own test provider and pass the returned event to `reconcile`. The adapter
+only performs GET requests. The contract and supported currencies are defined
+in `http_provider.py` and `workflow.py`. Adapt authentication and the provider
+schema before connecting a real service. Never treat this sample as a payment
+processor.
 
 ## Verification
 
