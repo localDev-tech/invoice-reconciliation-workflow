@@ -17,6 +17,16 @@ An issued invoice stores currency and integer minor units. A successful matching
 
 The demo retries a simulated read-only provider lookup after timeouts, with a fixed attempt limit. It never sends a payment. Production use would require authenticated provider callbacks, durable retry scheduling, observability, access controls and a reviewed reconciliation policy.
 
+## HTTP provider adapter
+
+`http_provider.py` implements a read-only GET contract at
+`/invoices/{reference}/payment`. It validates the returned invoice reference,
+amount, currency and status. Transient HTTP responses and connection failures
+receive bounded retries. Permanent errors and invalid responses stop immediately.
+The tests start a synthetic loopback HTTP server and exercise retries, invalid
+responses and reconciliation of duplicate results. This adapter has no real
+provider credentials or production integration.
+
 ## Verification
 
 Unit tests cover duplicate events, conflicting IDs, amount mismatch, failure status, additional payments, unknown invoices, retry limits and persistence after reopening the database. The provider and all records are synthetic.
